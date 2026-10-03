@@ -1,0 +1,31 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - run: pip install -r requirements-dev.txt
+
+      # Stages 1-5 on the frozen dataset, scored against ground truth; unit tests for the
+      # filter, clustering, graph build and data-loading guardrails; the ground-truth-leakage
+      # safeguard; FRAUDAR and CTU-13 helpers; the adversarial-evasion findings.
+      - run: python -m pytest -q
+
+      # The dashboard must still wire up: its shared loaders import the backend, and every page parses.
+      - name: dashboard wiring
+        run: |
+          cd frontend && python -c "import shared"
+          cd .. && python -c "import ast,pathlib; [ast.parse(p.read_text(encoding='utf-8')) for p in pathlib.Path('frontend').rglob('*.py')]"
