@@ -24,6 +24,10 @@ Every attack ring here is injected into a disposable copy of the dataset
 and never touches data/raw/, data/frozen_snapshot/, or data/app.db directly
 -- see governance.py for the one path that's allowed to touch real files,
 and even that only writes to its own disposable directories.
+
+Defense-only: this module fabricates synthetic accounts to measure where THIS project's detector
+breaks, inside disposable copies of its own synthetic dataset. It has no network code and no target
+other than this pipeline -- see "Defense only" in docs/ARCHITECTURE.md.
 """
 
 import random

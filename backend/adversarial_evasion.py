@@ -64,6 +64,10 @@ cleaned up in a `finally` block. Never touches data/raw/ or the frozen
 snapshot.
 
 Run: python -m backend.adversarial_evasion
+
+Defense-only: this module fabricates synthetic accounts to measure where THIS project's detector
+breaks, inside disposable copies of its own synthetic dataset. It has no network code and no target
+other than this pipeline -- see "Defense only" in docs/ARCHITECTURE.md.
 """
 
 import json

@@ -240,6 +240,15 @@ unmanaged review cadence risks becoming a rubber-stamp, and some evasions
 are provably unfixable by any single-parameter recommendation) in
 [`ADVERSARIAL_RECOMMENDER.md`](ADVERSARIAL_RECOMMENDER.md).
 
+## Defense only
+
+Argus detects abuse and recommends a bounded action; it contains no capability aimed at a real platform, person, or payment system. Stated explicitly because the track brief makes offense-capable work disqualifying:
+
+- **No enforcement path.** Outputs are `HOLD_BONUS` / `MANUAL_REVIEW` / `NO_ACTION` recommendations. Nothing in this repo bans, blocks, or moves money; a human executes.
+- **The adversarial modules are measurements of this detector, not attack tooling.** `adversarial_stress_test.py`, `adversarial_recommender/`, `concurrent_attack_stress_test.py`, `time_drift_simulation.py` and `adversarial_evasion.py` fabricate synthetic accounts (invented IDs, devices, IPs as CSV rows) and inject them into disposable temp copies of this project's own synthetic dataset, to find where detection breaks. They contain no network or LLM-provider code (checked by import scan), have no real endpoint to point at, and their output is only synthetic rows scored by this same pipeline.
+- **The live-injection demo** adds a synthetic ring to the demo dataset only, with a one-click reset to the frozen snapshot.
+- **External-validation runs** are read-only analyses of public research datasets (YelpChi, Amazon, Elliptic, ULB, IEEE-CIS, CTU-13).
+
 ## Known limitations (honest)
 
 - **Real fraud rings are adversarial, not static.** They actively evolve to evade exactly this kind of detection. The planted rings here are necessarily more obvious than a real ring built by someone who has seen a system like this before — this is a demonstration of the *technique*, not a claim that it's evasion-proof.
