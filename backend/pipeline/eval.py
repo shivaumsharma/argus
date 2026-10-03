@@ -64,7 +64,7 @@ def evaluate(clusters_path=None, verbose=True):
 
     def score_rings(ring_ids, label):
         rows = []
-        for rid in ring_ids:
+        for rid in sorted(ring_ids):  # sorted: ring_ids is a set, whose order varies per process
             ring = rings[rid]
             members = set(ring["members"])
             match = best_match(members, flagged)
@@ -80,7 +80,7 @@ def evaluate(clusters_path=None, verbose=True):
 
     def score_confounders(conf_ids, label):
         rows = []
-        for cid in conf_ids:
+        for cid in sorted(conf_ids):
             conf = confounders[cid]
             members = set(conf["members"])
             match = best_match(members, flagged)

@@ -95,3 +95,16 @@ def test_louvain_resolution_is_inert_on_the_synthetic_dataset():
     G = build_graph(load_data(raw_dir=RAW_DIR, verbose=False))
     as_sets = lambda r: {frozenset(c) for c in stage3_soft_clusters(G, resolution=r)}
     assert as_sets(0.5) == as_sets(1.3) == as_sets(4.0)
+
+
+def test_eval_report_rows_come_out_in_a_stable_order(report):
+    """The harness once iterated sets, so every regeneration reordered the committed report."""
+    for split in ("dev", "holdout"):
+        for key, id_key in (("ring_detail", "ring_id"), ("confounder_detail", "confounder_id")):
+            rows = report[split][key]
+            hard_then_soft = [r[id_key] for r in rows]
+            by_type = {}
+            for r in rows:
+                by_type.setdefault(r.get("type"), []).append(r[id_key])
+            for ids in by_type.values():
+                assert ids == sorted(ids), (split, key)
