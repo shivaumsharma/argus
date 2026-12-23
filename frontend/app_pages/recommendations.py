@@ -7,7 +7,7 @@ FRONTEND_DIR = Path(__file__).resolve().parents[1]
 if str(FRONTEND_DIR) not in sys.path:
     sys.path.insert(0, str(FRONTEND_DIR))
 
-from shared import bump_version, ensure_version  # noqa: E402
+from shared import PUBLIC_DEMO, bump_version, ensure_version  # noqa: E402
 from backend import db  # noqa: E402
 from backend.adversarial_recommender import cadence, governance  # noqa: E402
 from backend.adversarial_recommender.run import run_round  # noqa: E402
@@ -22,6 +22,11 @@ st.caption(
 )
 
 version = ensure_version()
+
+if PUBLIC_DEMO:
+    st.info("Running rounds and approving changes is off in the public demo, because visitors share the same data.",
+            icon=":material/lock:")
+    st.stop()
 
 # --- Run a new round ---
 with st.container(border=True):

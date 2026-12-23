@@ -1,4 +1,5 @@
 import sys
+import uuid
 from pathlib import Path
 
 import pandas as pd
@@ -8,39 +9,48 @@ FRONTEND_DIR = Path(__file__).resolve().parents[1]
 if str(FRONTEND_DIR) not in sys.path:
     sys.path.insert(0, str(FRONTEND_DIR))
 
-from shared import ACTION_COLOR, MODE_LABEL, bump_version, ensure_version, get_graph, graph_viz  # noqa: E402
+from shared import PUBLIC_DEMO, ACTION_COLOR, MODE_LABEL, bump_version, ensure_version, get_graph, graph_viz, scenario_lock  # noqa: E402
 from backend import snapshot  # noqa: E402
 
 st.title(":material/bolt: Live injection")
 st.caption(
+    "Create a brand-new synthetic ring and see whether it gets flagged. The full pipeline runs on your own "
+    "temporary copy of the dataset, so this can take a minute on the demo server."
+    if PUBLIC_DEMO else
     "Drop a brand-new synthetic ring into the running system right now and watch it get flagged — "
     "the pipeline reruns for real, against the real dataset, in a few seconds."
 )
 
 version = ensure_version()
 
-with st.container(border=True):
-    st.markdown(":material/warning: **This mutates the live dataset.**")
-    st.write(
-        "Injecting appends real rows to `data/raw/*.csv` and reruns the full pipeline — it does not run "
-        "against a throwaway copy. The eval numbers reported in the README were measured on a frozen, "
-        "single-pass snapshot; injecting a ring here will change the dataset until you reset it below."
-    )
-    if not snapshot.has_snapshot():
-        st.error("No frozen snapshot found yet. Run `python -m backend.snapshot` once before using this page.",
-                  icon=":material/error:")
-    if st.button(":material/restart_alt: Reset to frozen snapshot", width="stretch"):
-        with st.spinner("Restoring the frozen dataset..."):
-            snapshot.reset_to_snapshot(verbose=False)
-        bump_version()
-        st.toast("Reset to the frozen snapshot.", icon=":material/check_circle:")
-        st.rerun()
+if not PUBLIC_DEMO:
+    with st.container(border=True):
+        st.markdown(":material/warning: **This mutates the live dataset.**")
+        st.write(
+            "Injecting appends real rows to `data/raw/*.csv` and reruns the full pipeline — it does not run "
+            "against a throwaway copy. The eval numbers reported in the README were measured on a frozen, "
+            "single-pass snapshot; injecting a ring here will change the dataset until you reset it below."
+        )
+        if not snapshot.has_snapshot():
+            st.error("No frozen snapshot found yet. Run `python -m backend.snapshot` once before using this page.",
+                      icon=":material/error:")
+        if st.button(":material/restart_alt: Reset to frozen snapshot", width="stretch"):
+            with st.spinner("Restoring the frozen dataset..."):
+                snapshot.reset_to_snapshot(verbose=False)
+            bump_version()
+            st.toast("Reset to the frozen snapshot.", icon=":material/check_circle:")
+            st.rerun()
 
 st.space("medium")
 
-source = st.radio("Scenario source", ["Generate a random ring", "Upload CSV files", "Describe in free text"],
+sources = ["Generate a random ring", "Upload CSV files"]
+if not PUBLIC_DEMO:
+    sources.append("Describe in free text")  # needs a live LLM key
+source = st.radio("Scenario source", sources,
                   horizontal=True,
-                  help="Generate: a fresh synthetic ring, appended to the real live dataset. Upload/Describe: "
+                  help="Your scenario runs in a temporary copy of the data, separate from other visitors."
+                  if PUBLIC_DEMO else
+                       "Generate: a fresh synthetic ring, appended to the real live dataset. Upload/Describe: "
                        "your own scenario, run in an isolated scratch copy — data/raw/, the frozen snapshot, "
                        "and data/app.db are never touched by either of these two.")
 
@@ -57,10 +67,16 @@ if source == "Generate a random ring":
         go = st.button(":material/rocket_launch: Inject now", type="primary", width="stretch")
 
     if go:
-        from backend.live_injection import inject_and_detect
+        kind = kind or "hard"
+        from backend.live_injection import inject_and_detect, ring_as_files
         with st.spinner(f"Injecting a {size}-account {kind}-signal ring and rerunning the pipeline..."):
-            outcome = inject_and_detect(kind=kind, size=size, verbose=False)
-        bump_version()
+            if PUBLIC_DEMO:
+                from backend.custom_scenario import run_scenario
+                with scenario_lock():
+                    outcome = run_scenario(ring_as_files(kind, size), verbose=False)
+            else:
+                outcome = inject_and_detect(kind=kind, size=size, verbose=False)
+                bump_version()
         st.session_state["last_injection"] = outcome
         st.rerun()
 
@@ -91,9 +107,10 @@ elif source == "Upload CSV files":
             for e in errors:
                 st.write(f"- {e}")
         else:
-            with st.spinner("Running the scenario in an isolated scratch copy..."):
+            with st.spinner("Running the scenario in an isolated scratch copy..."), scenario_lock():
                 outcome = run_scenario(files, run_llm=run_llm_csv, verbose=False)
-            bump_version()
+            if not PUBLIC_DEMO:
+                bump_version()
             st.session_state["last_injection"] = outcome
             st.rerun()
 
@@ -148,6 +165,9 @@ else:  # Describe in free text
 st.space("large")
 
 outcome = st.session_state.get("last_injection")
+if outcome:
+    # Scenario cluster ids repeat between runs, so each result needs its own cached graph file.
+    outcome.setdefault("render_id", uuid.uuid4().hex)
 if not outcome:
     st.info("Nothing injected yet this session.", icon=":material/info:")
     st.stop()
@@ -188,5 +208,5 @@ else:
         # falls back to the real, now-mutated dashboard graph exactly as before.
         G = outcome.get("graph") or get_graph(version)
         html_path = graph_viz.render_cluster_graph(G, matched["members"], node_color="#c0392b",
-                                                     cache_key=f"injected_{matched['cluster_id']}", height=380)
+                                                     cache_key=f"injected_{outcome['render_id']}", height=380)
         st.iframe(src=html_path, height=380)

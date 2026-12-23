@@ -132,6 +132,15 @@ def _append(name: str, rows: list):
     combined.to_csv(RAW_DIR / name, index=False)
 
 
+def ring_as_files(kind: str = "hard", size: int = 10) -> dict:
+    """A new ring in the {filename -> DataFrame} shape custom_scenario.run_scenario() takes, so it can be
+    tested against a scratch copy instead of being appended to the live dataset."""
+    accounts, sessions, referrals, instruments, orders, _ = generate_new_ring(kind, size, _next_user_index())
+    tables = {"accounts.csv": accounts, "sessions.csv": sessions, "referrals.csv": referrals,
+              "payment_instruments.csv": instruments, "orders.csv": orders}
+    return {name: pd.DataFrame(rows).astype(str) for name, rows in tables.items() if rows}
+
+
 def inject_and_detect(kind: str = "hard", size: int = 10, verbose: bool = True):
     """Appends a new ring to the live dataset, reruns the full deterministic pipeline, finds
     which candidate cluster the new ring landed in, and investigates just that one cluster."""

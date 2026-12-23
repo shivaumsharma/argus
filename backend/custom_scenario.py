@@ -293,6 +293,10 @@ def run_scenario(files: dict, run_llm: bool = True, verbose: bool = True) -> dic
                           "organic_score": verdict["organic_score"], "suspicion_score": verdict["suspicion_score"]}
                 break
 
+        # Only the scenario's own subgraph is kept: callers draw nothing else, and the full graph would stay
+        # in memory for as long as the visitor's session does.
+        G = G.subgraph(matched["members"] if matched else member_set).copy()
+
         # G is kept in the returned outcome -- the real dashboard graph (shared.get_graph())
         # never contains these accounts, by design (isolation), so the caller must render
         # from this scratch-built graph instead. Safe to keep after cleanup: G was already

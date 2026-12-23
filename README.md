@@ -56,9 +56,10 @@ Argus detects and recommends. It has no enforcement path and nothing aimed at a 
 ```bash
 python -m venv venv
 venv\Scripts\pip install -r requirements-dev.txt        # Windows (macOS/Linux: source venv/bin/activate first)
-python -m pytest                                         # 51 tests, ~10s
+python -m pytest                                         # 55 tests, ~10s
 python -m backend.pipeline.run_pipeline                  # Stages 1-5 on the frozen dataset
 python -m backend.pipeline.eval                          # precision/recall vs. ground truth
+python -m backend.build_demo_db                          # loads the saved case writeups (no LLM key needed)
 streamlit run frontend/streamlit_app.py                  # the dashboard
 ```
 

@@ -1,6 +1,8 @@
 """Shared imports, caches, and small helpers used by every page."""
 
+import os
 import sys
+import threading
 from pathlib import Path
 
 import streamlit as st
@@ -13,8 +15,13 @@ from backend import architecture_diagram, db, graph_viz, reporting  # noqa: E402
 from backend.pipeline.data_io import load_data  # noqa: E402
 from backend.pipeline.graph_build import build_graph  # noqa: E402
 
+# Set on the hosted demo. Visitors share one copy of the data there, so anything that would change it is off.
+PUBLIC_DEMO = os.environ.get("ARGUS_PUBLIC_DEMO") == "1"
+
 ACTION_COLOR = {"HOLD_BONUS": "red", "MANUAL_REVIEW": "orange", "NO_ACTION": "gray"}
 MODE_LABEL = {"anthropic": "Primary LLM (live)", "gemini": "Fallback LLM (live)", "fallback_template": "Template fallback"}
+if PUBLIC_DEMO:
+    MODE_LABEL |= {"anthropic": "Saved LLM writeup", "gemini": "Saved LLM writeup"}
 MODE_ICON = {"anthropic": ":material/bolt:", "gemini": ":material/bolt:", "fallback_template": ":material/description:"}
 ACTION_ICON = {"HOLD_BONUS": ":material/pause_circle:", "MANUAL_REVIEW": ":material/search:", "NO_ACTION": ":material/check_circle:"}
 STAGE_COLOR = {"hard": "red", "soft": "violet"}
@@ -32,6 +39,12 @@ def humanize_event_type(event_type: str) -> str:
         if event_type.endswith(suffix):
             return f"{event_type[:-len(suffix)]} ({label})"
     return event_type
+
+
+@st.cache_resource(show_spinner=False)
+def scenario_lock():
+    """Shared by every visitor: each run loads the full dataset, so several at once could run out of memory."""
+    return threading.Lock()
 
 
 @st.cache_resource(show_spinner="Building the entity graph...")
