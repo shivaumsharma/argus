@@ -82,6 +82,8 @@ docs/                        architecture, results, and one doc per study
 
 Start with [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the stage-by-stage design and [known limitations](docs/ARCHITECTURE.md#known-limitations-honest).
 
+Assisted by Claude.
+
 ## License
 
 [MIT](LICENSE)
