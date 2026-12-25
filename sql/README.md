@@ -16,7 +16,10 @@ venv\Scripts\python -m backend.sql_lab.load
 ```
 
 **No Kaggle rows belong in this repo.** `data/external/` is git-ignored, the tests use made-up
-rows, and saved results must be totals or rates, never individual transactions.
+rows, and saved results must be totals or rates, never individual transactions. The
+[competition rules](https://www.kaggle.com/competitions/ieee-fraud-detection/rules) (read 25 Dec
+2026) allow non-commercial use including academic research and education (7.A) and forbid
+publishing or redistributing the data (7.B).
 
 ## Tables
 
