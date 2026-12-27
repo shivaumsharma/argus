@@ -50,3 +50,23 @@ Three traps in this data:
 | 6 | What are the 3 riskiest purchaser email domains in each product code, ignoring domains with under 500 payments there? | ranking within groups, `HAVING` |
 | 7 | Which devices were used with 10 or more different `card1` values in a single day, and what was their fraud rate? | join, distinct counts |
 | 8 | Which payments look like accidental double charges: same `card1`, `addr1`, product and amount within 10 minutes? How many, worth how much, and how many are marked fraud? | self-join or window, NULL-safe matching |
+
+One worked answer to each is in [`queries/`](queries). Try the question before opening the file.
+
+## Run the answers and the tuning tests
+
+```powershell
+venv\Scripts\python -m backend.sql_lab.run queries    # saves the 8 results in sql/results/
+venv\Scripts\python -m backend.sql_lab.run tune       # two slow queries, before and after, with query plans
+```
+
+| Slow query | Change tested |
+|---|---|
+| Question 8: each payment looks up its earlier match | One pass over the table with a window function |
+| Question 5: sorts the whole table by `card1` and time | An index that already holds that order and the needed columns |
+
+Each version runs five times. `tune` fails if the two versions return different rows, and removes its index afterwards.
+
+**Status: not yet run on the real data**, because downloading it needs a Kaggle login. There is no `sql/results/` folder, and no
+speed or fraud figure to quote, until it is. The commands refuse to save results there unless the loaded data matches the real
+dataset's known totals.

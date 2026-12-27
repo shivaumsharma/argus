@@ -56,7 +56,7 @@ Argus detects and recommends. It has no enforcement path and nothing aimed at a 
 ```bash
 python -m venv venv
 venv\Scripts\pip install -r requirements-dev.txt        # Windows (macOS/Linux: source venv/bin/activate first)
-python -m pytest                                         # 55 tests, ~10s
+python -m pytest                                         # 55 tests, ~10s (15 more need PostgreSQL)
 python -m backend.pipeline.run_pipeline                  # Stages 1-5 on the frozen dataset
 python -m backend.pipeline.eval                          # precision/recall vs. ground truth
 python -m backend.build_demo_db                          # loads the saved case writeups (no LLM key needed)
@@ -76,6 +76,7 @@ backend/external_validation/ the same clustering on YelpChi, Amazon, Elliptic, C
 backend/adversarial_*.py     red-team measurements against our own synthetic data
 frontend/                    Streamlit dashboard
 tests/                       pytest suite
+sql/                         optional: IEEE-CIS in PostgreSQL, 8 investigation queries, 2 tuning tests (sql/README.md)
 data/                        frozen synthetic dataset, ground truth, stored results
 docs/                        architecture, results, and one doc per study
 ```
