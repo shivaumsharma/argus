@@ -15,7 +15,7 @@ jobs:
         with:
           python-version: "3.13"
           cache: pip
-          cache-dependency-path: requirements-dev.txt
+          cache-dependency-path: requirements*.txt
 
       - run: pip install -r requirements-dev.txt
 
@@ -29,3 +29,29 @@ jobs:
         run: |
           cd frontend && python -c "import shared"
           cd .. && python -c "import ast,pathlib; [ast.parse(p.read_text(encoding='utf-8')) for p in pathlib.Path('frontend').rglob('*.py')]"
+
+  # Replay -> Kafka -> features -> API score on a real broker, plus the Docker image.
+  streaming:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - run: pip install -r requirements-dev.txt
+
+      - run: docker compose up -d --wait --build redpanda api
+
+      - name: image answers
+        run: curl -fsS http://127.0.0.1:8000/health
+
+      - run: python -m pytest -q tests/test_e2e_kafka.py
+        env:
+          KAFKA_BOOTSTRAP: 127.0.0.1:19092
+
+      - if: failure()
+        run: docker compose logs
