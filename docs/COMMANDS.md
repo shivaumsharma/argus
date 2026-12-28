@@ -37,4 +37,24 @@ streamlit run frontend/streamlit_app.py                    # dashboard, includin
 uvicorn backend.api:app --reload                          # optional: read-only REST API over the same store
 ```
 
+## Streaming, scoring and monitoring
+
+These need `requirements-dev.txt`. How they fit together is in [`PRODUCTION.md`](PRODUCTION.md).
+
+```bash
+docker compose up -d --build                    # Kafka broker, stream consumer and scoring API
+docker compose run --rm replay                  # stream the dataset through them
+curl http://127.0.0.1:8000/score/account/U000003   # score an account; try the API at /docs
+python loadtest/run.py                          # load test, saves data/processed/load_test.json
+docker compose down                             # stop; add -v to delete the stored events too
+
+python -m backend.log_experiments               # copy the stored results into MLflow (./mlruns)
+mlflow ui --backend-store-uri ./mlruns          # needs MLFLOW_ALLOW_FILE_STORE=true
+
+python -m backend.drift_report                  # latest week against the baseline, writes drift_report.html
+python -m backend.drift_report --write-baseline # rebuild the baseline after an intended data change
+
+KAFKA_BOOTSTRAP=127.0.0.1:19092 python -m pytest tests/test_e2e_kafka.py   # the full path on a real broker
+```
+
 Stage 8 tries the configured LLM provider, then degrades gracefully to the **Gemini free tier** (`GEMINI_API_KEY` or `GOOGLE_API_KEY`, no billing required — get one at [aistudio.google.com/apikey](https://aistudio.google.com/apikey)) and finally to a clearly-labeled deterministic template writeup. With no credentials at all, the pipeline still runs end to end on the template. Model choice matters here: the newest `gemini-3.6-flash` turned out to carry a free-tier quota of only 20 requests/**day** (not minute) per project — it's a brand-new model, presumably still ramping up its free allocation — so Stage 8 uses `gemini-flash-lite-latest` instead, whose free tier is roughly 1,000 requests/day and ~30/minute, comfortably enough for a full investigation run.
