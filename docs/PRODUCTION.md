@@ -68,4 +68,3 @@ The usual PSI limits of 0.10 and 0.25 were too tight here. A week has about 140 
 - Features are rebuilt in full on each refresh. That takes about 3 seconds for 7,500 accounts and would need to become incremental at a much larger size.
 - The API has no login. The compose file only opens its ports on the local machine.
 - The scheduled drift job checks the dataset in the repo, because there is no live traffic.
-- When a device or payment id is missing, the SQL treats it as not shared. `backend/pipeline/features.py` counts two missing ids as a match. The dataset has no missing ids, so the results are the same.

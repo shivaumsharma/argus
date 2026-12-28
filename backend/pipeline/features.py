@@ -15,6 +15,7 @@ import networkx as nx
 import pandas as pd
 
 from .data_io import DataBundle
+from .graph_build import _valid
 
 
 def build_lookups(data: DataBundle):
@@ -36,15 +37,15 @@ def compute_features(G: nx.Graph, members: set, data: DataBundle, device_by_user
     for _, _, d in sub.edges(data=True):
         signals_present |= d["signals"]
 
-    # --- shared device / instrument ---
+    # --- shared device / instrument (a missing id is never shared, same rule as graph_build) ---
     devices = [device_by_user.get(u) for u in members]
-    dev_counts = Counter(d for d in devices if d is not None)
+    dev_counts = Counter(d for d in devices if _valid(d))
     top_device, top_device_count = (dev_counts.most_common(1) or [(None, 0)])[0]
     shared_device = top_device_count >= 2
     shared_device_frac = top_device_count / size
 
     instruments = [instrument_by_user.get(u) for u in members]
-    instr_counts = Counter(i for i in instruments if i is not None)
+    instr_counts = Counter(i for i in instruments if _valid(i))
     top_instr, top_instr_count = (instr_counts.most_common(1) or [(None, 0)])[0]
     shared_instrument = top_instr_count >= 2
     shared_instrument_frac = top_instr_count / size
