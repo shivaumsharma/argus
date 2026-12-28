@@ -1,0 +1,7 @@
+*
+!backend/
+!sql/
+!data/raw/
+!requirements-serving.txt
+**/__pycache__
+**/*.pyc
