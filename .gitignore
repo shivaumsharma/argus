@@ -11,3 +11,6 @@ lib/
 data/external/
 data/scale_test/
 data/adversarial_recommender/fresh_runs/
+data/feature_store/
+mlruns/
+drift_report.html
