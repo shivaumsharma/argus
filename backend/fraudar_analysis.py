@@ -54,6 +54,7 @@ import pandas as pd
 
 from . import db
 from .pipeline.data_io import PROCESSED_DIR, RAW_DIR
+from .pipeline.graph_build import _valid
 from .pipeline.eval import MATCH_THRESH
 from .reporting import load_ground_truth
 
@@ -73,9 +74,9 @@ def build_bipartite_graph(raw_dir=None):
         subnet = ".".join(ip.split(".")[:3]) if isinstance(ip, str) and ip.count(".") == 3 else None
         instrument = instrument_by_user.get(uid)
         attrs = []
-        if isinstance(device, str) and device:
+        if _valid(device):
             attrs.append(f"device:{device}")
-        if instrument:
+        if _valid(instrument):
             attrs.append(f"instrument:{instrument}")
         if subnet:
             attrs.append(f"subnet:{subnet}")

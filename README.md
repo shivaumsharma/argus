@@ -40,7 +40,7 @@ The AI summary step works without an API key. It then uses a labelled template.
 ```bash
 python -m venv venv && source venv/bin/activate   # on Windows: venv\Scripts\activate
 pip install -r requirements-dev.txt
-python -m pytest                                  # 131 tests, one is skipped without Kafka
+python -m pytest                                  # 138 tests, one is skipped without Kafka
 python -m backend.pipeline.run_pipeline           # run the detector on the saved dataset
 python -m backend.pipeline.eval                   # score it against the answer key
 python -m backend.build_demo_db                   # load the saved case write-ups
