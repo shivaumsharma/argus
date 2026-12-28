@@ -1,0 +1,10 @@
+# The streaming pipeline and the scoring API. This is all the Docker image installs.
+pandas>=2.0
+numpy>=1.24
+networkx>=3.2
+python-louvain>=0.16
+fastapi>=0.110
+uvicorn>=0.29
+pydantic>=2.6
+duckdb>=1.4
+confluent-kafka>=2.6
