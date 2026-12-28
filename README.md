@@ -1,89 +1,48 @@
 # Argus
 
-**Fraud lives between accounts, not inside them.**
+Finds groups of fake accounts that abuse promo and referral offers. A single fake account looks ordinary on its own, so Argus looks at what accounts share, like a device, a payment method or a referral chain, and flags whole groups for a person to review.
 
-[![CI](https://github.com/shivaumsharma/argus/actions/workflows/ci.yml/badge.svg)](https://github.com/shivaumsharma/argus/actions/workflows/ci.yml) · [Visual explainer](docs/explainer.html)
+**[Open the live demo](https://argus-fraud-demo.onrender.com)** (free hosting, so the first load can take a minute) · [Visual explainer](docs/explainer.html)
 
-## The idea
+[![CI](https://github.com/shivaumsharma/argus/actions/workflows/ci.yml/badge.svg)](https://github.com/shivaumsharma/argus/actions/workflows/ci.yml)
 
-A promo/referral abuse ring is built so that every account, viewed alone, looks ordinary: a real-looking phone number, a plausible order, no red flag. Scoring one row at a time cannot catch it, however good the model. The signal only exists across rows: the same device behind thirteen "different" signups, one payment instrument reused across accounts, a referral chain that pays out in hours instead of weeks.
+## How it works
 
-So Argus treats it as a graph problem, and keeps the decision deterministic and explainable:
+1. **Link the accounts.** Every account is a point, and accounts are joined when they share a device, payment method, network or referral.
+2. **Find the groups.** Tightly linked accounts are grouped together using graph clustering (connected components, then Louvain).
+3. **Score each group** on behaviour, like many signups in a short burst, near-identical orders, or accounts that go quiet right after claiming a bonus.
+4. **Look for innocent explanations.** Families, hostels and offices also share devices, so a separate rules step looks for signs a group is genuine and clears it.
+5. **Write the case.** Only then does an AI model write a plain-English summary for a human reviewer. It never makes the decision, and nothing in the code bans, blocks or moves money.
 
-1. **Build an entity graph.** Accounts are nodes; edges are shared devices, payment instruments, IP subnets and referral links, weighted by signal strength. Every edge records which signal made it.
-2. **Cluster it.** Connected components over device/instrument edges (near-certain), then Louvain community detection over everything (catches rings that share only IP and timing).
-3. **Score each cluster** on behavior: signup burst, templated order values, claim-then-dormant pattern, post-signup engagement.
-4. **Look for innocence.** Households, hostels, offices and organic referral trees are also dense clusters. An explicit rule stage looks for evidence a cluster is legitimate and suppresses the flag.
-5. **Only then an LLM**, and only to write a plain-English case for a human analyst. It never decides. Output is bounded to `HOLD_BONUS` / `MANUAL_REVIEW` / `NO_ACTION`; **no code path bans, blocks or moves money.**
+## Key results
 
-Every flag traces to a specific graph edge and a specific feature score, which is what the RBI's FREE-AI framework (Aug 2025) asks of fraud-detection AI: explainable and auditable by design.
+- On real fake-review data (YelpChi), 99.2% of the accounts it flags are fake, but it only finds 17% of them. It is built to catch coordinated groups, not lone fraudsters.
+- On a real Bitcoin transaction graph (Elliptic), what it flags is illicit 7.3 times more often than the base rate.
+- On a test set of 7,500 made-up accounts, run once and never tuned on, it found 85% of the harder rings and wrongly flagged 1 of 40 planted genuine groups.
+- Accounts that share nothing at all are invisible to it. An attack test confirms this directly.
 
-## Results
+No real payment-company data is used. Everything runs on public research data or generated data.
 
-**On the synthetic cohort** (7,500 accounts; 40 hard rings, 40 soft rings, 40 planted legitimate confounders; frozen seed, run once, never tuned against):
+## Built with
 
-| Metric | Value |
-|---|---|
-| Hard-signal ring recall | 100% (40/40) |
-| Soft-signal ring recall | 85.0% (34/40) |
-| Confounder false-positive rate | 2.5% (1/40) |
-| Cluster-level precision | 98.7% |
-
-**On real, independently-labeled data** (the same unmodified clustering; node-level, not ring-level, so not comparable to the table above):
-
-| Dataset | Domain | Recall | Precision | Note |
-|---|---|---|---|---|
-| YelpChi | fake-review collusion | 17.0% | 99.2% (6.8x base rate) | 1,143 accounts flagged |
-| Elliptic | Bitcoin transactions | 24.4% | 72.0% (7.3x) | 829 flagged; a classifier ensemble recovers 97.7% of the graph-unreachable fraud |
-| CTU-13 | botnet C2 traffic | 21.4% (3/14 hosts) | 100% | not fraud data at all; FRAUDAR recalls more (57.1%) at 11.4% precision |
-| Amazon | fake-review collusion | 1.1% | 9 of 11 | too small a sample to read as a rate |
-
-### How to read these numbers
-
-- **The synthetic 100% is close to guaranteed by construction.** The generator makes hard rings share a device, and Stage 2 finds shared-device groups. The soft-ring recall and the confounder false-positive rate are the informative synthetic numbers. Louvain's resolution parameter has no effect on this dataset at all (identical communities from 0.1 to 4.0), another sign the planted rings are cleanly separable. Weight the real-data table over the synthetic one.
-- **Recall on real data is modest on purpose.** Graph clustering finds *coordinated* abuse and says nothing about isolated one-off fraud. Where a coordinated group existed, precision was high.
-- **No real payment-platform data or API is used.** Everything runs on synthetic or public research data. How the approach performs on a payment platform's own signals is untested.
-- **Known blind spot:** accounts sharing *no* attribute of any kind are invisible to this method. The adversarial-evasion test confirms it directly (0% recall at zero shared attributes, 100% as soon as a shared IP subnet exists).
-
-Full methodology, every sweep and every caveat: [`docs/RESULTS.md`](docs/RESULTS.md) and the per-topic docs it links.
-
-## Defense only
-
-Argus detects and recommends. It has no enforcement path and nothing aimed at a real platform. Its adversarial modules fabricate *synthetic* accounts inside disposable copies of this project's own dataset to measure where the detector breaks; they contain no network code. Details in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md#defense-only).
+Python, NetworkX, Louvain community detection, scikit-learn, Streamlit and FastAPI. The AI write-up layer works without an API key by falling back to a labelled template.
 
 ## Run it
 
 ```bash
-python -m venv venv
-venv\Scripts\pip install -r requirements-dev.txt        # Windows (macOS/Linux: source venv/bin/activate first)
-python -m pytest                                         # 55 tests, ~10s
-python -m backend.pipeline.run_pipeline                  # Stages 1-5 on the frozen dataset
-python -m backend.pipeline.eval                          # precision/recall vs. ground truth
-python -m backend.build_demo_db                          # loads the saved case writeups (no LLM key needed)
-streamlit run frontend/streamlit_app.py                  # the dashboard
+python -m venv venv && source venv/bin/activate   # on Windows: venv\Scripts\activate
+pip install -r requirements-dev.txt
+python -m pytest                                  # 55 tests
+python -m backend.pipeline.run_pipeline           # run the detector on the saved dataset
+python -m backend.pipeline.eval                   # score it against the answer key
+python -m backend.build_demo_db                   # load the saved case write-ups
+streamlit run frontend/streamlit_app.py           # open the dashboard
 ```
 
-The LLM layer needs no key: with none set it falls back to a clearly-labeled template. Every other command (external validation, stress tests, adversarial tests, API server) is in [`docs/COMMANDS.md`](docs/COMMANDS.md).
+## More detail
 
-CI runs the test suite on every push: Stages 1-5 scored against ground truth, unit tests for the filter, clustering, graph build and data-loading guardrails, a check that no detection-time function reads ground truth, and the adversarial-evasion findings.
+- [Results and methodology](docs/RESULTS.md): every test, dataset and caveat, including CTU-13 botnet traffic and the Amazon review data.
+- [Architecture and known limits](docs/ARCHITECTURE.md): the design stage by stage, and why it is detection only.
+- [All commands](docs/COMMANDS.md): external validation, stress tests and the API server.
 
-## Layout
-
-```
-backend/pipeline/            Stages 1-5: graph, clustering, features, confounder filter, eval
-backend/llm_investigate.py   bounded case-writeup layer (never decides)
-backend/external_validation/ the same clustering on YelpChi, Amazon, Elliptic, CTU-13, ULB, IEEE-CIS
-backend/adversarial_*.py     red-team measurements against our own synthetic data
-frontend/                    Streamlit dashboard
-tests/                       pytest suite
-data/                        frozen synthetic dataset, ground truth, stored results
-docs/                        architecture, results, and one doc per study
-```
-
-Start with [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the stage-by-stage design and [known limitations](docs/ARCHITECTURE.md#known-limitations-honest).
-
-Assisted by Claude.
-
-## License
-
-[MIT](LICENSE)
+Built by Shivaum Shekhar Sharma. Assisted by Claude. [MIT licence](LICENSE).
