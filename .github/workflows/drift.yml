@@ -1,0 +1,38 @@
+name: drift
+
+# Every Monday: compare the latest week of signups with the training baseline.
+# There is no live traffic, so this checks the dataset in the repo. Point --raw-dir at a
+# folder with fresh exports of the same five CSVs to monitor real data.
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-serving.txt
+
+      - run: pip install -r requirements-serving.txt
+
+      - name: write the reports
+        run: |
+          python -m backend.drift_report --out drift_report.md
+          cat drift_report.md >> "$GITHUB_STEP_SUMMARY"
+          python -m backend.drift_report --out drift_report.html --fail-on-drift
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: drift-report
+          path: drift_report.*
