@@ -57,4 +57,16 @@ python -m backend.drift_report --write-baseline # rebuild the baseline after an 
 KAFKA_BOOTSTRAP=127.0.0.1:19092 python -m pytest tests/test_e2e_kafka.py   # the full path on a real broker
 ```
 
+## Spark
+
+The same features as `sql/features`, written for Spark. Results are in [`RESULTS.md`](RESULTS.md#spark-against-duckdb).
+
+```bash
+docker compose run --rm spark                   # CSVs to Parquet, features, groups and verdicts
+docker compose run --rm spark backend.spark.benchmark --work /lake/bench   # about 25 minutes
+
+pip install -r requirements-spark.txt           # to run it without Docker, needs Java 17 or 21
+python -m pytest tests/test_spark.py            # Spark must equal DuckDB, value for value
+```
+
 Stage 8 tries the configured LLM provider, then degrades gracefully to the **Gemini free tier** (`GEMINI_API_KEY` or `GOOGLE_API_KEY`, no billing required — get one at [aistudio.google.com/apikey](https://aistudio.google.com/apikey)) and finally to a clearly-labeled deterministic template writeup. With no credentials at all, the pipeline still runs end to end on the template. Model choice matters here: the newest `gemini-3.6-flash` turned out to carry a free-tier quota of only 20 requests/**day** (not minute) per project — it's a brand-new model, presumably still ramping up its free allocation — so Stage 8 uses `gemini-flash-lite-latest` instead, whose free tier is roughly 1,000 requests/day and ~30/minute, comfortably enough for a full investigation run.

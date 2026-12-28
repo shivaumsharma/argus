@@ -1,0 +1,207 @@
+{
+  "cores": 8,
+  "memory_per_engine": "2g",
+  "repeats": 3,
+  "sizes": {
+    "1x": {
+      "generate_sec": null,
+      "events": 97406,
+      "rejected": 0,
+      "dates": 361,
+      "ingest_sec": 12.4,
+      "groups": 166,
+      "accounts_in_groups": 1608,
+      "grouping_sec": 0.4,
+      "duckdb": {
+        "start_sec": 0.03,
+        "account_sec": 0.57,
+        "group_sec": 0.03,
+        "total_sec": 0.64,
+        "all_totals": [
+          0.64,
+          0.63,
+          0.71
+        ]
+      },
+      "spark": {
+        "start_sec": 4.5,
+        "account_sec": 21.66,
+        "group_sec": 5.15,
+        "total_sec": 31.3,
+        "all_totals": [
+          31.22,
+          31.3,
+          35.94
+        ]
+      },
+      "compare": {
+        "account_state": {
+          "rows": 7500,
+          "different": 0
+        },
+        "referral_links": {
+          "rows": 1257,
+          "different": 0
+        },
+        "account_features": {
+          "rows": 7500,
+          "different": 0
+        },
+        "ring_features": {
+          "rows": 166,
+          "different": 0
+        }
+      }
+    },
+    "10x": {
+      "generate_sec": 13.6,
+      "events": 970330,
+      "rejected": 0,
+      "dates": 361,
+      "ingest_sec": 17.5,
+      "groups": 1722,
+      "accounts_in_groups": 15739,
+      "grouping_sec": 7.2,
+      "duckdb": {
+        "start_sec": 0.03,
+        "account_sec": 1.1,
+        "group_sec": 0.05,
+        "total_sec": 1.18,
+        "all_totals": [
+          1.06,
+          1.28,
+          1.18
+        ]
+      },
+      "spark": {
+        "start_sec": 4.35,
+        "account_sec": 37.61,
+        "group_sec": 15.72,
+        "total_sec": 56.69,
+        "all_totals": [
+          56.69,
+          54.0,
+          57.73
+        ]
+      },
+      "compare": {
+        "account_state": {
+          "rows": 75000,
+          "different": 0
+        },
+        "referral_links": {
+          "rows": 12651,
+          "different": 0
+        },
+        "account_features": {
+          "rows": 75000,
+          "different": 0
+        },
+        "ring_features": {
+          "rows": 1722,
+          "different": 0
+        }
+      }
+    },
+    "50x": {
+      "generate_sec": 65.6,
+      "events": 4861900,
+      "rejected": 0,
+      "dates": 361,
+      "ingest_sec": 24.5,
+      "groups": 9177,
+      "accounts_in_groups": 80064,
+      "grouping_sec": 47.0,
+      "duckdb": {
+        "start_sec": 0.04,
+        "account_sec": 2.16,
+        "group_sec": 0.14,
+        "total_sec": 2.34,
+        "all_totals": [
+          2.73,
+          2.34,
+          2.26
+        ]
+      },
+      "spark": {
+        "start_sec": 4.63,
+        "account_sec": 64.32,
+        "group_sec": 31.99,
+        "total_sec": 100.14,
+        "all_totals": [
+          100.14,
+          97.72,
+          104.29
+        ]
+      },
+      "compare": {
+        "account_state": {
+          "rows": 375000,
+          "different": 0
+        },
+        "referral_links": {
+          "rows": 63313,
+          "different": 0
+        },
+        "account_features": {
+          "rows": 375000,
+          "different": 0
+        },
+        "ring_features": {
+          "rows": 9177,
+          "different": 0
+        }
+      }
+    },
+    "100x": {
+      "generate_sec": 131.3,
+      "events": 9728675,
+      "rejected": 0,
+      "dates": 361,
+      "ingest_sec": 32.1,
+      "groups": 19668,
+      "accounts_in_groups": 165310,
+      "grouping_sec": 112.5,
+      "duckdb": {
+        "start_sec": 0.04,
+        "account_sec": 3.92,
+        "group_sec": 0.25,
+        "total_sec": 4.19,
+        "all_totals": [
+          4.33,
+          4.19,
+          3.2
+        ]
+      },
+      "spark": {
+        "start_sec": 5.22,
+        "account_sec": 75.39,
+        "group_sec": 37.62,
+        "total_sec": 116.45,
+        "all_totals": [
+          116.2,
+          120.22,
+          116.45
+        ]
+      },
+      "compare": {
+        "account_state": {
+          "rows": 750000,
+          "different": 0
+        },
+        "referral_links": {
+          "rows": 126585,
+          "different": 0
+        },
+        "account_features": {
+          "rows": 750000,
+          "different": 0
+        },
+        "ring_features": {
+          "rows": 19668,
+          "different": 0
+        }
+      }
+    }
+  }
+}

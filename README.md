@@ -23,13 +23,14 @@ Finds groups of fake accounts that abuse promo and referral offers. A single fak
 - Accounts that share nothing at all are invisible to it. An attack test confirms this directly.
 - The same detector also runs on a Kafka event stream. Replaying the test set through it gives the same 166 groups as the batch run.
 - The scoring API answers half of requests within 25 ms and 95% within 53 ms at 99 requests per second. This was measured on a laptop.
+- A Spark version of the features matches DuckDB on every row up to 9.7 million events. DuckDB was 28 times faster at that size on one laptop.
 
 No real payment company data is used. Everything runs on public research data or generated data.
 
 ## Built with
 
 - **Detection:** Python, NetworkX, Louvain community detection and scikit-learn.
-- **Data pipeline:** Kafka (Redpanda) and DuckDB. The features are [plain SQL](sql/features) with window functions.
+- **Data pipeline:** Kafka (Redpanda) and DuckDB. The features are [plain SQL](sql/features) with window functions. The same features also run on [Spark](backend/spark).
 - **Serving:** FastAPI and Docker, load tested with Locust. The dashboard uses Streamlit.
 - **Tracking and monitoring:** MLflow for results. A weekly GitHub Actions job checks for data drift.
 
@@ -40,7 +41,7 @@ The AI summary step works without an API key. It then uses a labelled template.
 ```bash
 python -m venv venv && source venv/bin/activate   # on Windows: venv\Scripts\activate
 pip install -r requirements-dev.txt
-python -m pytest                                  # 138 tests, one is skipped without Kafka
+python -m pytest                                  # 146 tests, the Kafka and Spark ones are skipped without them
 python -m backend.pipeline.run_pipeline           # run the detector on the saved dataset
 python -m backend.pipeline.eval                   # score it against the answer key
 python -m backend.build_demo_db                   # load the saved case write-ups

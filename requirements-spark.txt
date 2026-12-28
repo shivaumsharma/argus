@@ -1,0 +1,4 @@
+# The Spark feature job. Needs Java 17 or 21. Kept out of requirements-dev.txt because PySpark is large.
+-r requirements-serving.txt
+pyspark>=4.3,<5
+pyarrow>=18
