@@ -6,7 +6,7 @@ with an abnormally high COD refusal rate."""
 
 # Real-world COD return/refusal rate is 20-40% (India's average COD Return-to-Origin
 # rate: GoKwik 2026 data, 20-25% average rising to 28-35%/30-50% for less-optimized
-# operations; Razorpay's own published Cash-on-Delivery guide -- both verified via web
+# operations; Razorpay's published Cash-on-Delivery guide -- both verified via web
 # search, not assumed), matching backend/cod_collusion/generate_data.py's
 # ORGANIC_COD_REFUSAL_RATE. NORMAL_REFUSAL_RATE sits comfortably above that real ceiling
 # so a genuinely organic multi-tenant address still clears even at the top of its real

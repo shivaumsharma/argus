@@ -244,9 +244,9 @@ def order_row(uid, ts, value, pincode):
     # `order_value` here is a raw GMV figure -- this dataset does not model a
     # settlement/fee layer on top of it. If that layer is ever added: credit-card
     # MDR in India typically runs 1.5-2.5% (~2% is a defensible midpoint --
-    # Razorpay's own blog, cross-checked against getswipe.in/justt.ai/au.bank.in),
+    # Razorpay's blog, cross-checked against getswipe.in/justt.ai/au.bank.in),
     # plus 18% GST charged on the MDR/platform fee itself, not on the transaction
-    # value (Razorpay's own blog; standard GST rate on services). Both verified via
+    # value (Razorpay's blog; standard GST rate on services). Both verified via
     # web search before citing here, not assumed. Recorded as a documented gap,
     # not implemented speculatively -- nothing downstream (ring detection, eval,
     # cost-threshold sensitivity) currently needs settlement-adjusted amounts,

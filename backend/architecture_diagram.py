@@ -151,7 +151,7 @@ h1{{font-size:34px;font-weight:600;margin:0 0 10px;letter-spacing:-.01em}}
       <div class="card" style="--role-color:var(--ai)">
         <div class="card-head">
           <span class="card-title">Stage 4 &mdash; Cluster feature scoring</span><span class="card-file">features.py</span>
-          <span class="req-tag" style="--role-color:var(--ai)">Brief: ML risk scoring</span>
+          <span class="req-tag" style="--role-color:var(--ai)">Covers: ML risk scoring</span>
         </div>
         <p class="card-desc">Burst-signup timing, order-value templating, claim-then-dormant behavior, post-signup engagement &mdash; still deterministic features, plus real trained classifiers (XGBoost / logistic regression) benchmarked in External Validation.</p>
       </div>
@@ -162,7 +162,7 @@ h1{{font-size:34px;font-weight:600;margin:0 0 10px;letter-spacing:-.01em}}
       <div class="card" style="--role-color:var(--clear)">
         <div class="card-head">
           <span class="card-title">Stage 5 &mdash; Confounder filter</span><span class="card-file">confounder_filter.py</span>
-          <span class="req-tag" style="--role-color:var(--clear)">Brief: deterministic policy</span>
+          <span class="req-tag" style="--role-color:var(--clear)">Covers: deterministic policy</span>
         </div>
         <p class="card-desc">Explicit, auditable rules &mdash; not a model score &mdash; actively look for evidence a dense cluster is a household, hostel, or office network before ever agreeing to flag it.</p>
         <div class="card-stat" style="--role-color:var(--clear)">{confounder_fp_rate} false-positive rate &mdash; {confounder_fp_count} of {n_confounders} planted confounders</div>
@@ -186,9 +186,9 @@ h1{{font-size:34px;font-weight:600;margin:0 0 10px;letter-spacing:-.01em}}
       <div class="card" style="--role-color:var(--ai)">
         <div class="card-head">
           <span class="card-title">Stage 8 &mdash; LLM investigation layer</span><span class="card-file">llm_investigate.py</span>
-          <span class="req-tag" style="--role-color:var(--ai)">Brief: AI-generated evidence</span>
+          <span class="req-tag" style="--role-color:var(--ai)">Covers: AI-generated evidence</span>
         </div>
-        <p class="card-desc">Writes the case in plain English from evidence Stages 1&ndash;5 already computed. The literal, direct answer to the brief's &ldquo;AI-generated evidence&rdquo; requirement &mdash; it narrates a verdict, it never casts one.</p>
+        <p class="card-desc">Writes the case in plain English from evidence Stages 1&ndash;5 already computed. The direct answer to the &ldquo;AI-generated evidence&rdquo; requirement &mdash; it narrates a verdict, it never casts one.</p>
       </div>
     </div>
 
@@ -197,7 +197,7 @@ h1{{font-size:34px;font-weight:600;margin:0 0 10px;letter-spacing:-.01em}}
       <div class="card" style="--role-color:var(--muted)">
         <div class="card-head">
           <span class="card-title">Output</span>
-          <span class="req-tag" style="--role-color:var(--clear)">Brief: deterministic policy</span>
+          <span class="req-tag" style="--role-color:var(--clear)">Covers: deterministic policy</span>
         </div>
         <p class="card-desc">case_summary &middot; confidence &middot; key_evidence &middot; recommended_action &isin; {{HOLD_BONUS, MANUAL_REVIEW, NO_ACTION}}</p>
         <div class="card-stat">Bounded to exactly those three actions &mdash; a human executes. No code path anywhere bans, blocks, or moves money on its own.</div>
@@ -209,7 +209,7 @@ h1{{font-size:34px;font-weight:600;margin:0 0 10px;letter-spacing:-.01em}}
       <div class="card" style="--role-color:var(--muted)">
         <div class="card-head">
           <span class="card-title">SQLite &mdash; clusters + audit_log</span>
-          <span class="req-tag" style="--role-color:var(--muted)">Brief: persistent audit trails</span>
+          <span class="req-tag" style="--role-color:var(--muted)">Covers: persistent audit trails</span>
         </div>
         <p class="card-desc">Every clustering decision and every LLM call, with its full input evidence and output &mdash; queryable by cluster ID, not a black box after the fact.</p>
       </div>

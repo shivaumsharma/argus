@@ -2,7 +2,7 @@
 
 **Fraud lives between accounts, not inside them.**
 
-[![CI](https://github.com/shivaumsharma/argus/actions/workflows/ci.yml/badge.svg)](https://github.com/shivaumsharma/argus/actions/workflows/ci.yml) · Razorpay AI Buildathon 2026, Track 02 (AI Risk Manager) · [Visual explainer](docs/explainer.html)
+[![CI](https://github.com/shivaumsharma/argus/actions/workflows/ci.yml/badge.svg)](https://github.com/shivaumsharma/argus/actions/workflows/ci.yml) · [Visual explainer](docs/explainer.html)
 
 ## The idea
 
@@ -42,7 +42,7 @@ Every flag traces to a specific graph edge and a specific feature score, which i
 
 - **The synthetic 100% is close to guaranteed by construction.** The generator makes hard rings share a device, and Stage 2 finds shared-device groups. The soft-ring recall and the confounder false-positive rate are the informative synthetic numbers. Louvain's resolution parameter has no effect on this dataset at all (identical communities from 0.1 to 4.0), another sign the planted rings are cleanly separable. Weight the real-data table over the synthetic one.
 - **Recall on real data is modest on purpose.** Graph clustering finds *coordinated* abuse and says nothing about isolated one-off fraud. Where a coordinated group existed, precision was high.
-- **No Razorpay data or API is used.** Everything runs on synthetic or public research data. How the approach performs on Razorpay-native signals is untested.
+- **No real payment-platform data or API is used.** Everything runs on synthetic or public research data. How the approach performs on a payment platform's own signals is untested.
 - **Known blind spot:** accounts sharing *no* attribute of any kind are invisible to this method. The adversarial-evasion test confirms it directly (0% recall at zero shared attributes, 100% as soon as a shared IP subnet exists).
 
 Full methodology, every sweep and every caveat: [`docs/RESULTS.md`](docs/RESULTS.md) and the per-topic docs it links.

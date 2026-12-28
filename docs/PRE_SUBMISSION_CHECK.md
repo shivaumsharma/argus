@@ -1,6 +1,6 @@
-# Pre-submission consistency check
+# Consistency check
 
-A full end-to-end dry run of the live dashboard exactly as a judge would use
+A full end-to-end dry run of the live dashboard exactly as a reviewer would use
 it, plus a cross-reference pass over every doc's numbers against every
 other doc and against the live, current code — not a re-assertion that
 things are fine, but an actual check, with what was found and fixed below.
