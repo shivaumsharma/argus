@@ -1,0 +1,65 @@
+{
+  "snapshot_events": 97406,
+  "seconds_per_level": 25,
+  "machine": "Windows laptop, 20 logical CPUs, load generator on the same machine",
+  "levels": [
+    {
+      "name": "steady",
+      "clients": 10,
+      "target_rps": 100,
+      "account": {
+        "requests": 1936,
+        "failures": 0,
+        "requests_per_second": 80.6,
+        "p50_ms": 24.0,
+        "p95_ms": 40.0,
+        "p99_ms": 53.0
+      },
+      "ring": {
+        "requests": 454,
+        "failures": 0,
+        "requests_per_second": 18.9,
+        "p50_ms": 43.0,
+        "p95_ms": 67.0,
+        "p99_ms": 88.0
+      },
+      "all": {
+        "requests": 2390,
+        "failures": 0,
+        "requests_per_second": 99.4,
+        "p50_ms": 25.0,
+        "p95_ms": 53.0,
+        "p99_ms": 69.0
+      }
+    },
+    {
+      "name": "flat out",
+      "clients": 16,
+      "target_rps": null,
+      "account": {
+        "requests": 5807,
+        "failures": 0,
+        "requests_per_second": 237.8,
+        "p50_ms": 43.0,
+        "p95_ms": 63.0,
+        "p99_ms": 73.0
+      },
+      "ring": {
+        "requests": 1476,
+        "failures": 0,
+        "requests_per_second": 60.4,
+        "p50_ms": 84.0,
+        "p95_ms": 130.0,
+        "p99_ms": 160.0
+      },
+      "all": {
+        "requests": 7283,
+        "failures": 0,
+        "requests_per_second": 298.3,
+        "p50_ms": 46.0,
+        "p95_ms": 100.0,
+        "p99_ms": 130.0
+      }
+    }
+  ]
+}

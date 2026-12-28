@@ -1,2 +1,6 @@
 -r requirements.txt
+-r requirements-serving.txt
 pytest>=8.0
+httpx>=0.27
+mlflow>=3.0
+locust>=2.30
