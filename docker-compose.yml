@@ -1,5 +1,6 @@
 # docker compose up -d --build            Kafka broker, consumer and API
 # docker compose run --rm replay          stream the synthetic events through them
+# docker compose run --rm spark           run the Spark feature job on the dataset
 # Ports are only opened on this machine. There is no login, so do not expose them.
 services:
   redpanda:
@@ -46,6 +47,15 @@ services:
     depends_on: {redpanda: {condition: service_healthy}}
     healthcheck: {disable: true}
 
+  spark:
+    build: {context: ., dockerfile: Dockerfile.spark}
+    image: argus-spark
+    profiles: [spark]
+    cpus: 8
+    mem_limit: 3500m
+    volumes: [lake:/lake]
+
 volumes:
   redpanda:
   store:
+  lake:

@@ -57,3 +57,20 @@ Measured on 28 December 2026 with Locust against the Docker container, using the
 | Score a group | 43 ms | 67 ms |
 
 Read these as laptop numbers. The load generator, the API and Docker all shared one Windows laptop with other programs open. Scoring a group is slower because DuckDB spends most of that time planning the query, not reading data. Raw output is in [`data/processed/load_test.json`](../data/processed/load_test.json). To repeat it, run `python loadtest/run.py`.
+
+## Spark against DuckDB
+
+The feature SQL also exists as Spark SQL in [`backend/spark/`](../backend/spark). Both engines ran in the same Docker container on one laptop on 28 December 2026, with 8 cores and a 2 GB limit each. They read the same Parquet events, partitioned by date over 361 days, and wrote the same tables. Times are the median of three runs and include starting the engine. The Spark job that turns the CSVs into Parquet is timed on its own.
+
+| Size | Events | Accounts | DuckDB | Spark | DuckDB is faster by | CSV to Parquet (Spark) |
+|---|---|---|---|---|---|---|
+| 1x | 97,406 | 7,500 | 0.64 s | 31.3 s | 49 times | 12.4 s |
+| 10x | 970,330 | 75,000 | 1.18 s | 56.7 s | 48 times | 17.5 s |
+| 50x | 4,861,900 | 375,000 | 2.34 s | 100.1 s | 43 times | 24.5 s |
+| 100x | 9,728,675 | 750,000 | 4.19 s | 116.5 s | 28 times | 32.1 s |
+
+**The answers are the same.** At every size, no row differed in any of the four output tables. Decimals were allowed to differ by one part in a billion.
+
+**DuckDB is much faster at every size tested, and Spark would not catch up on this laptop.** Going from 4.9 to 9.7 million events added 1.9 seconds to DuckDB and 16.3 seconds to Spark. Spark costs more to start and also more per event, so on one machine the two lines do not cross. Spark makes sense when the data no longer fits on one machine, or when a cluster can add many times more cores. That size was not reached or measured here, so no crossover number is given.
+
+The larger sizes come from the existing generator, run in shards of 75,000 accounts with different seeds. They are for timing only. Grouping the accounts is not in the table. It runs in one Python process and took 113 seconds at 100x, so it is the next limit whichever engine builds the features. Raw output is in [`data/processed/spark_benchmark.json`](../data/processed/spark_benchmark.json).
