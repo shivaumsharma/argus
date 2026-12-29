@@ -41,7 +41,7 @@ The AI summary step works without an API key. It then uses a labelled template.
 ```bash
 python -m venv venv && source venv/bin/activate   # on Windows: venv\Scripts\activate
 pip install -r requirements-dev.txt
-python -m pytest                                  # 146 tests, the Kafka and Spark ones are skipped without them
+python -m pytest                                  # 161 tests, the Kafka, Spark and PostgreSQL ones are skipped without them
 python -m backend.pipeline.run_pipeline           # run the detector on the saved dataset
 python -m backend.pipeline.eval                   # score it against the answer key
 python -m backend.build_demo_db                   # load the saved case write-ups
@@ -53,6 +53,7 @@ streamlit run frontend/streamlit_app.py           # open the dashboard
 - [Results and methodology](docs/RESULTS.md): every test, dataset and caveat, including CTU-13 botnet traffic and the Amazon review data.
 - [Architecture and known limits](docs/ARCHITECTURE.md): the design stage by stage, and why it is detection only.
 - [Streaming, scoring and monitoring](docs/PRODUCTION.md): the Kafka pipeline, the API, MLflow and the drift report.
+- [SQL investigation](sql/README.md): the IEEE-CIS fraud data in PostgreSQL, 8 investigation queries and 2 tuning tests. Optional, and not yet run on the real data.
 - [All commands](docs/COMMANDS.md): external validation, stress tests and the API server.
 
 Built by Shivaum Shekhar Sharma. Assisted by Claude. [MIT licence](LICENSE).
