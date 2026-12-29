@@ -1,0 +1,85 @@
+{
+  "accounts": 7384,
+  "past_weeks": 50,
+  "signups_until": "2026-08-19T00:00:00",
+  "features": {
+    "payment_accounts_7d": {
+      "edges": [
+        1.5,
+        2.5
+      ],
+      "counts": [
+        7144,
+        28,
+        212,
+        0
+      ],
+      "watch_at": 0.1198,
+      "drift_at": 0.25
+    },
+    "device_accounts_7d": {
+      "edges": [
+        1.5,
+        2.5,
+        4.5
+      ],
+      "counts": [
+        7198,
+        30,
+        42,
+        114,
+        0
+      ],
+      "watch_at": 0.1,
+      "drift_at": 0.2643
+    },
+    "subnet_accounts_7d": {
+      "edges": [
+        1.5,
+        2.5,
+        4.5
+      ],
+      "counts": [
+        6504,
+        228,
+        199,
+        453,
+        0
+      ],
+      "watch_at": 0.2257,
+      "drift_at": 0.3243
+    },
+    "referral_chain_depth": {
+      "edges": [
+        0.5,
+        1.5
+      ],
+      "counts": [
+        6134,
+        995,
+        255,
+        0
+      ],
+      "watch_at": 0.134,
+      "drift_at": 0.2564
+    },
+    "first_day_claim_hours": {
+      "edges": [
+        1.4675,
+        2.6178,
+        3.7633,
+        9.3194
+      ],
+      "counts": [
+        113,
+        112,
+        111,
+        112,
+        113,
+        6823
+      ],
+      "watch_at": 0.1042,
+      "drift_at": 0.2949
+    }
+  }
+}

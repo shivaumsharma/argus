@@ -39,7 +39,7 @@ TARGET_ACCOUNTS = 1500
 # Real-world COD return/refusal rate, grounded, not invented: India's average COD
 # Return-to-Origin (RTO) rate is commonly cited at 20-25%, rising to 28-35% for less
 # -optimized operations and up to 30-50% for unoptimized ones -- sources: GoKwik 2026
-# data (20-25% average, 15-20% "good", 30-50% unoptimized), and Razorpay's own
+# data (20-25% average, 15-20% "good", 30-50% unoptimized), and Razorpay's
 # published guide on Cash on Delivery in India (cash-on-delivery blog post), both
 # fetched and verified via web search before use here, not assumed. The organic
 # (non-colluding) refusal rate below was previously 10-12%, well under this real

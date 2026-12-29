@@ -121,7 +121,7 @@ completeness, not as evidence about production readiness.
 ## What a genuinely production-scale test would need
 
 - This tests 375,000 accounts against Louvain's default resolution and this
-  project's edge-weighting scheme; Razorpay's actual merchant network is
+  project's edge-weighting scheme; a real payment platform's merchant network is
   larger, and a real deployment would need this rerun at that scale, on real
   infrastructure, not a synthetic cohort on a single machine.
 - Louvain's approximately-linear-in-practice runtime is a property of this

@@ -2,6 +2,9 @@
 
 Optional. The app, its tests and its deployment work without any of this.
 
+[`features/`](features) is separate: it is the app's own DuckDB feature SQL, described in
+[`docs/PRODUCTION.md`](../docs/PRODUCTION.md).
+
 ## Set up (Windows, no Docker needed)
 
 1. Install PostgreSQL 16 from postgresql.org and create a database: `createdb -U postgres argus`

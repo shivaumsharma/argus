@@ -1,0 +1,22 @@
+# The Spark feature job and its benchmark.
+FROM python:3.13-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends openjdk-21-jre-headless procps \
+  && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+
+COPY requirements-serving.txt requirements-spark.txt ./
+RUN pip install --no-cache-dir -r requirements-spark.txt
+
+COPY backend/ backend/
+COPY sql/ sql/
+COPY data/raw/ data/raw/
+
+# /lake is a volume for the Parquet files.
+RUN useradd --create-home argus && mkdir -p /lake data/processed && chown -R argus /lake data
+USER argus
+
+ENTRYPOINT ["python", "-m"]
+CMD ["backend.spark.job", "--out", "/lake/argus"]

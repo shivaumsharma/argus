@@ -19,7 +19,7 @@ version = ensure_version()
 st.title(":material/menu_book: Why this, why now")
 st.caption(
     "The technical pages on this dashboard show what Argus does. This page answers a different "
-    "question: is this what the brief actually asked for, is it a real research direction, who else is "
+    "question: what problem does it solve, is it a real research direction, who else is "
     "building it, has it worked anywhere real, and why does a payments company that already owns a "
     "fraud-prevention product still have a gap here? Every claim below is sourced — external links, not "
     "internal opinion."
@@ -33,8 +33,8 @@ st.space("large")
 st.header(":material/schema: The architecture, end to end")
 st.write(
     "One picture of what actually runs, stage by stage — the same eight stages named throughout this "
-    "dashboard, not a simplified marketing version of them. Every stage is tagged to the specific brief "
-    "requirement it answers, and every stat is live-computed from this run, not hand-typed."
+    "dashboard, not a simplified marketing version of them. Every stage is tagged to the requirement it "
+    "covers, and every stat is live-computed from this run, not hand-typed."
 )
 _eval_report = cached_eval_report(version)
 _scale_report = cached_scale_stress_report(version)
@@ -47,67 +47,60 @@ else:
 st.space("large")
 
 # ==========================================================================
-# The actual brief, quoted
+# The problem, and what a fix needs
 # ==========================================================================
-st.header(":material/description: The actual brief — quoted, not paraphrased")
+st.header(":material/description: The problem, and what a fix needs")
 with st.container(border=True):
-    st.markdown("**Track 02 — AI Risk Manager**")
-    st.markdown("*\"Detect risk. Explain it. Defend deterministically. Audit everything.\"*")
+    st.markdown("**Risk management for merchants**")
     st.write(
-        "\"Merchants lose money through fraudulent and suspicious transactions, but they cannot manually "
-        "inspect every transaction. Simple blocklists are brittle, and black-box ML models reject "
-        "legitimate customers without explanation, creating a terrible customer experience.\""
+        "Merchants lose money to fraudulent and suspicious transactions, but they can't check every "
+        "transaction by hand. Blocklists break easily, and black-box ML models turn away real customers "
+        "without saying why."
     )
     st.write(
-        "\"The solution should combine **ML risk scoring**, **AI-generated evidence**, **deterministic "
-        "policy enforcement**, and **persistent audit trails** into a single, cohesive risk management "
-        "engine.\""
-    )
-    st.markdown(
-        "[Source: Razorpay AI Buildathon 2026 Track listings](https://velonx.in/blog/razorpay-ai-buildathon-2026-tracks-eligibility-stipend-selection-process)"
+        "A useful fix needs four things working together: **ML risk scoring**, **AI-generated "
+        "evidence**, **deterministic policy enforcement** and **persistent audit trails**."
     )
 
 st.write(
-    "That's four named requirements, not \"build an agent.\" Here's exactly where each one lives in "
-    "Argus, stage by stage:"
+    "Here's where each of the four lives in Argus, stage by stage:"
 )
 
 req_rows = [
-    {"Brief asks for": "ML risk scoring", "Argus's answer": "Stage 4 feature scoring",
+    {"Requirement": "ML risk scoring", "Argus's answer": "Stage 4 feature scoring",
      "How": "Every candidate cluster is scored on real behavioral features — literally named "
             "bonus_claim_velocity_hours (\"velocity\"), signup-burst tightness and order-value CV "
             "(\"historical patterns\") — plus real trained classifiers (XGBoost/logistic regression) "
             "used in External Validation. See the honest note below on why the primary path is "
             "deterministic, not a trained model."},
-    {"Brief asks for": "AI-generated evidence", "Argus's answer": "Stage 8 — LLM writes the case",
+    {"Requirement": "AI-generated evidence", "Argus's answer": "Stage 8 — LLM writes the case",
      "How": "This is the direct, literal answer to \"AI-generated evidence.\" The LLM never decides — it "
             "writes a plain-English case from evidence Stage 1-5 already computed, after the verdict is "
             "already fixed. That's why this feature exists: it's a named requirement, not an add-on."},
-    {"Brief asks for": "Deterministic policy enforcement", "Argus's answer": "Stage 5 confounder filter + bounded actions",
+    {"Requirement": "Deterministic policy enforcement", "Argus's answer": "Stage 5 confounder filter + bounded actions",
      "How": "Explicit, auditable rules — not a model score — decide whether a flag survives, and every "
             "surviving flag is bounded to exactly HOLD_BONUS / MANUAL_REVIEW / NO_ACTION. No code path "
             "anywhere bans, blocks, or moves money on its own."},
-    {"Brief asks for": "Persistent audit trails", "Argus's answer": "audit_log table + Compliance/Audit log pages",
+    {"Requirement": "Persistent audit trails", "Argus's answer": "audit_log table + Compliance/Audit log pages",
      "How": "Every clustering decision and every LLM call is logged with its full input evidence and "
             "output, queryable by cluster ID — see Compliance and Audit log."},
 ]
 for row in req_rows:
     with st.container(border=True):
         c1, c2 = st.columns([1, 1.4])
-        c1.markdown(f"**{row['Brief asks for']}**\n\n→ {row['Argus\'s answer']}")
+        c1.markdown(f"**{row['Requirement']}**\n\n→ {row['Argus\'s answer']}")
         c2.caption(row["How"])
 
 with st.container(border=True):
     st.markdown(":material/info: **The one honest trade-off — stated plainly, not hidden**")
     st.write(
-        "The brief says \"ML model.\" Argus's primary decision path (Stages 1-5) is deterministic graph "
-        "clustering and rule-based scoring, not a trained model — a deliberate choice, made for the exact "
-        "reason the brief itself states: \"black-box ML models reject legitimate customers without "
-        "explanation.\" Real trained ML classifiers do exist in this project (XGBoost/logistic regression "
+        "The first requirement is ML risk scoring, but Argus's primary decision path (Stages 1-5) is "
+        "deterministic graph clustering and rule-based scoring, not a trained model. That's a deliberate "
+        "choice, made for the reason stated above: black-box ML models turn away real customers without "
+        "explanation. Real trained ML classifiers do exist in this project (XGBoost/logistic regression "
         "in External Validation, evaluated against 5 real datasets) — they're used to test whether the "
         "detection signal survives without the deterministic shortcut, not as the thing that decides a "
-        "real merchant's payout. That's a considered answer to the brief's own stated pain point, not a "
-        "gap in reading it."
+        "real merchant's payout. That's a considered answer to that problem, not a gap."
     )
 
 st.space("large")
@@ -177,7 +170,7 @@ diffs = [
     ("Fully explainable by construction, not post-hoc", "CARE-GNN, PC-GNN, and PromoGuardian all learn "
      "opaque node embeddings — a trained vector, not a reason. Every Argus flag traces to a literal graph "
      "edge and a literal feature threshold, because the primary path was never a trained model to begin "
-     "with (see the brief mapping above)."),
+     "with (see the requirement mapping above)."),
     ("A dedicated stage that argues for innocence, not just absence of guilt", "None of the five papers "
      "have an equivalent of Stage 5: a rule stage that actively looks for evidence a dense cluster is "
      "organic (spread-out activity, varied spending, ongoing engagement) and suppresses the flag. Academic "
@@ -285,13 +278,12 @@ for name, desc, url in india:
 with st.container(border=True):
     st.markdown(":material/warning: **The honest whitespace finding**")
     st.write(
-        "Every Indian player found here — including Razorpay's own Thirdwatch — is concentrated on KYC, "
+        "Every Indian player found here — including Razorpay's Thirdwatch — is concentrated on KYC, "
         "identity verification, device fingerprinting, or per-transaction/per-entity risk scoring. Based "
         "on public materials (not an exhaustive audit), **none publicly market graph-based, multi-account "
         "coordinated-ring detection as a named capability** the way Feedzai, DataVisor, or PromoGuardian "
         "do globally. That gap — not \"India lacks fraud tools,\" India has strong ones — is specifically "
-        "in relationship-based, multi-account ring detection. It's the same gap Track 02's own brief "
-        "points at."
+        "in relationship-based, multi-account ring detection."
     )
 
 st.space("large")
@@ -323,9 +315,9 @@ with st.container(border=True):
 st.space("large")
 
 # ==========================================================================
-# The gap at Razorpay, specifically
+# The gap, even where a fraud product already exists
 # ==========================================================================
-st.header(":material/search: The gap this fills, at Razorpay specifically")
+st.header(":material/search: The gap this fills, even where a fraud product already exists")
 with st.container(border=True):
     st.markdown("**What Thirdwatch (Mitra) already does — in detail, not a one-liner**")
     st.write(
@@ -333,7 +325,7 @@ with st.container(border=True):
         "transaction** in real time — address completeness, order patterns, historical behavior of that "
         "one account — to output a trust score, and is credited with an 80% reduction in e-commerce fraud "
         "and RTO losses for merchants using it. That's real, deployed, and the published number is "
-        "strong. This is the honest starting point, not a claim that Razorpay's fraud stack is weak."
+        "strong. This is the honest starting point, not a claim that per-transaction scoring is weak."
     )
     st.markdown("[Source: Razorpay Blog — Thirdwatch acquisition](https://razorpay.com/blog/thirdwatch-acquisition-rto-fraud-ecommerce/)")
 
@@ -349,15 +341,14 @@ with st.container(border=True):
     )
 
 with st.container(border=True):
-    st.markdown("**Why they need this, specifically**")
+    st.markdown("**Why the gap is real**")
     st.write(
-        "Three independent signals point at the same gap: (1) Track 02's own brief was posed as an open "
-        "problem — evidence Razorpay doesn't consider it solved internally. (2) Every Indian fraud vendor "
-        "surveyed above, Thirdwatch included, is a per-transaction or identity-verification tool, not a "
-        "ring-detection one. (3) Globally, the companies that *do* sell this (Feedzai, DataVisor) are "
+        "Two independent signals point at the same gap: (1) Every Indian fraud vendor surveyed above, "
+        "Thirdwatch included, is a per-transaction or identity-verification tool, not a ring-detection "
+        "one. (2) Globally, the companies that *do* sell this (Feedzai, DataVisor) are "
         "enterprise-tier platforms built for large banks, not a promo/referral-specific engine tuned to "
-        "Razorpay's own merchant traffic. Argus is a working, validated answer to a gap that's real by "
-        "all three measures — not a hypothetical one argued from first principles."
+        "Indian merchant traffic. Argus is a working, validated answer to a gap that's real by "
+        "both measures — not a hypothetical one argued from first principles."
     )
 
 st.space("large")
@@ -476,8 +467,8 @@ st.markdown("**Long-term — the 6-month version, tied to real signal**")
 with st.container(border=True):
     st.write(
         "Everything validated so far runs against synthetic data or public external benchmarks, because "
-        "that's what's available outside Razorpay. The highest-leverage next step isn't more tuning — it's "
-        "running this same, unmodified Stage 1-5 mechanism against Razorpay's own real merchant graph, "
+        "that's what's available outside a payment company. The highest-leverage next step isn't more tuning — it's "
+        "running this same, unmodified Stage 1-5 mechanism against a payment platform's real merchant graph, "
         "where the linkage data this architecture actually needs (real device fingerprints, real payment "
         "instruments, real referral chains) already exists internally. Everything on this dashboard was "
         "built to make that step low-risk: deterministic, auditable, and bounded to a human-executed "
